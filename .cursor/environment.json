@@ -1,0 +1,5 @@
+{
+  "name": "Lock & Store",
+  "ports": [8000],
+  "start": "bash .cursor/start.sh"
+}
