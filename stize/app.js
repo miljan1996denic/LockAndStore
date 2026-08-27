@@ -505,10 +505,20 @@ function bindRequest(id) {
     btn.addEventListener("click", () => {
       const offer = Store.offersFor(id).find((o) => o.id === btn.dataset.choose);
       const c = Store.craftsmanById(offer.craftsmanId);
-      if (confirm(`Izabrati ${c.name} za ${formatMoney(offer.price)}?`)) {
+      const wrap = btn.parentElement;
+      wrap.innerHTML = `
+        <div class="offer-price">${formatMoney(offer.price)}</div>
+        <p class="tiny" style="margin:8px 0">Izabrati ${escapeHtml(c.name)}?</p>
+        <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+          <button class="btn btn-ghost" type="button" data-cancel>Odustani</button>
+          <button class="btn btn-forest" type="button" data-confirm="${offer.id}">Potvrdi</button>
+        </div>
+      `;
+      wrap.querySelector("[data-cancel]").addEventListener("click", () => render());
+      wrap.querySelector("[data-confirm]").addEventListener("click", () => {
         Store.chooseOffer(id, offer.id);
         render();
-      }
+      });
     });
   });
 }
