@@ -338,23 +338,16 @@ async function sendRequest(fd) {
 function render() {
   const hash = location.hash.replace(/^#/, "") || "/";
   const path = hash.split("?")[0];
-  if (path === "/hvala") {
+  if (path === "/hvala" || path === "hvala") {
     $app.innerHTML = renderThanks();
-  } else {
-    $app.innerHTML = renderHome();
-    bindHome();
-    if (path === "zahtev" || path === "/zahtev" || location.hash.includes("zahtev")) {
-      requestAnimationFrame(() => $("#zahtev")?.scrollIntoView({ behavior: "smooth", block: "start" }));
-    }
-  }
-  if (path === "/hvala") {
     window.scrollTo(0, 0);
+    return;
   }
 }
 
 window.addEventListener("hashchange", () => {
   const path = (location.hash.replace(/^#/, "") || "/").split("?")[0];
-  if (path === "/hvala" || path === "/" || path === "") {
+  if (path === "/hvala" || path === "hvala" || path === "/" || path === "") {
     render();
     return;
   }
