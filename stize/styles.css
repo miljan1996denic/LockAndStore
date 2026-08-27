@@ -250,11 +250,15 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 560; letter-spacing: -0.03e
 .cat-card h3 { font-size: 22px; margin-bottom: 4px; }
 .cat-card span { color: var(--muted); font-size: 14px; }
 
+.sms-body { font-family: var(--font); font-size: 15px; line-height: 1.45; opacity: 0.95; margin-bottom: 12px; }
+.honeypot { position: absolute; left: -9999px; height: 0; width: 0; opacity: 0; }
+.thanks { padding: 36px 28px; }
 .steps {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 12px;
 }
+.steps-3 { grid-template-columns: repeat(3, 1fr); }
 .step {
   background: var(--cream);
   border: 1px solid var(--line);
@@ -470,7 +474,7 @@ input:focus, select:focus, textarea:focus {
 
 @media (max-width: 900px) {
   .hero, .cats, .people, .funnel { grid-template-columns: 1fr; }
-  .steps { grid-template-columns: 1fr 1fr; }
+  .steps, .steps-3 { grid-template-columns: 1fr 1fr; }
   .nav .hide-sm { display: none; }
   .phone { transform: none; }
   .row-2 { grid-template-columns: 1fr; }
@@ -478,7 +482,7 @@ input:focus, select:focus, textarea:focus {
 }
 @media (max-width: 640px) {
   .wrap, .page-narrow { width: min(100% - 28px, 1120px); }
-  .steps { grid-template-columns: 1fr; }
+  .steps, .steps-3 { grid-template-columns: 1fr; }
   .hero { padding-top: 24px; }
   .hero-actions .btn { width: 100%; }
 }
