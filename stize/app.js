@@ -343,6 +343,13 @@ function render() {
     window.scrollTo(0, 0);
     return;
   }
+  $app.innerHTML = renderHome();
+  bindHome();
+  if (path === "zahtev" || path === "/zahtev") {
+    requestAnimationFrame(() => $("#zahtev")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  } else {
+    window.scrollTo(0, 0);
+  }
 }
 
 window.addEventListener("hashchange", () => {
