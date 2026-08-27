@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stiže — poslovi</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,560&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <style>
+    .log-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .log-table th, .log-table td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .log-table input, .log-table select, .log-table textarea {
+      width: 100%; font-size: 14px; padding: 8px 10px; min-height: 0;
+    }
+    .log-table textarea { min-height: 64px; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 20px; }
+  </style>
+</head>
+<body>
+  <div class="wrap page">
+    <div class="crumb"><a href="./">Stiže</a> · tvoja beležnica, nije na sajtu</div>
+    <h1 style="font-size:clamp(1.8rem,4vw,2.6rem);margin-bottom:8px">Poslovi</h1>
+    <p class="lede">Ovde upisuješ šta se desilo: koga si zvao, koju cenu si javio, da li je urađeno, kakva je ocena. Ostaje u ovom pregledaču. Izvezi CSV kad hoćeš backup.</p>
+    <div class="toolbar">
+      <button class="btn btn-clay" id="add">Novi posao</button>
+      <button class="btn btn-ghost" id="export">Izvezi CSV</button>
+    </div>
+    <div class="card" style="overflow:auto">
+      <table class="log-table" id="table">
+        <thead>
+          <tr>
+            <th>Datum</th>
+            <th>Ime / telefon</th>
+            <th>Posao</th>
+            <th>Majstor / cena</th>
+            <th>Status / ocena</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+  <script>
+    const KEY = "stize-jobs-v1";
+    const $tb = document.querySelector("#table tbody");
+    function load() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { return []; } }
+    function save(rows) { localStorage.setItem(KEY, JSON.stringify(rows)); }
+    function uid() { return "j_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+    function empty() {
+      return { id: uid(), date: new Date().toISOString().slice(0, 10), name: "", phone: "", job: "", craftsman: "", price: "", status: "novo", rating: "", note: "" };
+    }
+    function paint() {
+      const rows = load();
+      $tb.innerHTML = rows.map((r) => `
+        <tr data-id="${r.id}">
+          <td><input type="date" data-k="date" value="${r.date || ""}"></td>
+          <td>
+            <input type="text" data-k="name" placeholder="Ime" value="${(r.name || "").replaceAll('"', "&quot;")}">
+            <input type="text" data-k="phone" placeholder="Telefon" value="${(r.phone || "").replaceAll('"', "&quot;")}" style="margin-top:6px">
+          </td>
+          <td><textarea data-k="job" placeholder="Šta treba / šta je urađeno">${(r.job || "").replaceAll("<", "&lt;")}</textarea></td>
+          <td>
+            <input type="text" data-k="craftsman" placeholder="Majstor" value="${(r.craftsman || "").replaceAll('"', "&quot;")}">
+            <input type="text" data-k="price" placeholder="Cena" value="${(r.price || "").replaceAll('"', "&quot;")}" style="margin-top:6px">
+          </td>
+          <td>
+            <select data-k="status">
+              ${["novo", "zvao majstore", "javljene ponude", "izabrao", "urađeno", "nije urađeno"].map((s) => `<option ${r.status === s ? "selected" : ""}>${s}</option>`).join("")}
+            </select>
+            <input type="text" data-k="rating" placeholder="Ocena / utisak" value="${(r.rating || "").replaceAll('"', "&quot;")}" style="margin-top:6px">
+            <textarea data-k="note" placeholder="Beleška" style="margin-top:6px">${(r.note || "").replaceAll("<", "&lt;")}</textarea>
+          </td>
+          <td><button class="btn btn-ghost" data-del="${r.id}" style="padding:8px 10px">×</button></td>
+        </tr>
+      `).join("") || `<tr><td colspan="6" class="empty">Još nema unosa. Kad stigne prvi mail, upiši ga ovde.</td></tr>`;
+    }
+    function writeFromDom() {
+      const rows = [...$tb.querySelectorAll("tr[data-id]")].map((tr) => {
+        const row = { id: tr.dataset.id };
+        tr.querySelectorAll("[data-k]").forEach((el) => { row[el.dataset.k] = el.value; });
+        return row;
+      });
+      save(rows);
+    }
+    $tb.addEventListener("input", writeFromDom);
+    $tb.addEventListener("change", writeFromDom);
+    $tb.addEventListener("click", (e) => {
+      const id = e.target.dataset.del;
+      if (!id) return;
+      save(load().filter((r) => r.id !== id));
+      paint();
+    });
+    document.getElementById("add").onclick = () => { save([empty(), ...load()]); paint(); };
+    document.getElementById("export").onclick = () => {
+      const rows = load();
+      const keys = ["date", "name", "phone", "job", "craftsman", "price", "status", "rating", "note"];
+      const csv = [keys.join(","), ...rows.map((r) => keys.map((k) => `"${String(r[k] || "").replaceAll('"', '""')}"`).join(","))].join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = "stize-poslovi.csv";
+      a.click();
+    };
+    paint();
+  </script>
+</body>
+</html>
